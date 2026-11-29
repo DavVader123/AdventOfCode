@@ -9,7 +9,7 @@ pub fn solve(input: String) -> (usize, usize) {
             JunctionBox::new(split[0], split[1], split[2])
         })
         .collect();
-    let part1 = solve_part1(boxes.clone(), 10);
+    let part1 = solve_part1(boxes.clone(), 1000);
     let part2 = solve_part2(boxes.clone());
     (part1, part2)
 }
@@ -28,15 +28,13 @@ fn solve_part1(boxes: Vec<JunctionBox>, connections: usize) -> usize {
     while let Some(pair) = closest_pairs.pop() {
         circuits.insert(0, Circuit::from(pair));
     }
-    println!("{:?}\n\n", circuits);
     merge_circuits(&mut circuits);
     circuits.sort();
-    println!("{} Circuits: {:?}\n", circuits.len(), circuits);
     circuits.iter().take(3).fold(1, |acc, circuit| acc * circuit.size())
 }
 
 fn solve_part2(boxes: Vec<JunctionBox>) -> usize {
-    let mut pairs: BinaryHeap<BoxPair> = BinaryHeap::new();
+    /*let mut pairs: BinaryHeap<BoxPair> = BinaryHeap::new();
     for i in 0..boxes.len() {
         for j in i + 1..boxes.len() {
             pairs.push(BoxPair::new(boxes[i], boxes[j]));
@@ -44,21 +42,20 @@ fn solve_part2(boxes: Vec<JunctionBox>) -> usize {
     }
     let mut circuits: Vec<Circuit> = boxes.into_iter().map(|box_| Circuit::from(box_)).collect();
     let mut last_pair: Option<BoxPair> = None;
-    while circuits.len() > 1
-        && let Some(pair) = pairs.pop()
+    while circuits.len() > 1 && let Some(pair) = pairs.pop()
     {
         last_pair = Some(pair);
         circuits.push(Circuit::from(pair));
         merge_circuits(&mut circuits);
     }
-    println!("{:?}", last_pair);
+    println!("{:?}", last_pair);*/
     0
 }
 
-fn add_connection(circuits: &mut Vec<Circuit>, connection: BoxPair) {
-    let circuit = Circuit::from(connection);
-    //circuits.iter().filter(|c| c.overlaps(&circuit))
-}
+//fn add_connection(circuits: &mut Vec<Circuit>, connection: BoxPair) {
+//let circuit = Circuit::from(connection);
+//circuits.iter().filter(|c| c.overlaps(&circuit))
+//}
 
 //noinspection D
 fn merge_circuits(circuits: &mut Vec<Circuit>) {
