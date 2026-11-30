@@ -32,6 +32,10 @@ impl BoxPair {
         let z_diff = self.box1.z.abs_diff(self.box2.z);
         x_diff * x_diff + y_diff * y_diff + z_diff * z_diff
     }
+
+    pub fn mult_x_coords(&self) -> usize {
+        self.box1.x * self.box2.x
+    }
 }
 
 #[derive(Clone)]
@@ -52,8 +56,8 @@ impl Circuit {
         !self.boxes.is_disjoint(&other.boxes)
     }
 
-    pub fn merge(&mut self, other: &Self) {
-        self.boxes.extend(other.boxes.iter().cloned());
+    pub fn merge(&mut self, other: Self) {
+        self.boxes.extend(other.boxes);
     }
 }
 
@@ -96,7 +100,7 @@ impl PartialOrd<Self> for BoxPair {
 
 impl Ord for BoxPair {
     fn cmp(&self, other: &Self) -> Ordering {
-        self.squared_distance().cmp(&other.squared_distance()) //.reverse()
+        self.squared_distance().cmp(&other.squared_distance()).reverse()
     }
 }
 
