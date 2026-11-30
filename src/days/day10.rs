@@ -1,4 +1,6 @@
-use std::collections::{HashMap, HashSet, VecDeque};
+use crate::test_println;
+use good_lp::{Expression, ProblemVariables, Solution, SolverModel, Variable, microlp, variable};
+use std::collections::{HashSet, VecDeque};
 
 pub fn solve(input: String) -> (usize, usize) {
     let part1 = solve_part1(input.clone());
@@ -30,14 +32,6 @@ impl Machine {
         new_state
     }
 
-    fn press_joltage_button(joltage_state: &Vec<usize>, button: &Vec<u8>) -> Vec<usize> {
-        let mut new_state = joltage_state.clone();
-        for i in button {
-            new_state[*i as usize] += 1;
-        }
-        new_state
-    }
-
     fn minimal_button_presses_lights(&self) -> usize {
         let mut queue: VecDeque<(Vec<bool>, usize)> = VecDeque::new();
         queue.push_back((vec![false; self.indicator_lights.len()], 0));
@@ -60,38 +54,31 @@ impl Machine {
     }
 
     fn minimal_button_presses_joltage(&self) -> usize {
-        let mut queue: VecDeque<(Vec<usize>, usize)> = VecDeque::new();
-        queue.push_back((vec![0; self.joltages.len()], 0));
-        let mut seen: HashSet<Vec<usize>> = HashSet::new();
-        seen.insert(vec![0; self.joltages.len()]);
-        let mut solution_parts: HashMap<Vec<usize>, usize> = HashMap::new();
-        while !queue.is_empty() {
-            let (current_state, presses) = queue.pop_front().unwrap();
-            let difference = current_state.iter().zip(self.joltages.iter()).map(|(&a, &b)| a.abs_diff(b)).collect::<Vec<usize>>();
-            println!("{:?}\n", difference);
-            let diff_gcd = difference.iter().fold(0, |acc, &x| gcd::binary_usize(acc, x));
-            let norm_diff = difference.iter().map(|&x| x / diff_gcd).collect::<Vec<usize>>();
-            if solution_parts.contains_key(&norm_diff) {
-                println!("Found solution with {} presses (gcd) norm_diff: {:?} at step {}", presses + solution_parts[&norm_diff] * diff_gcd, norm_diff, presses);
-                return presses + solution_parts[&norm_diff] * diff_gcd;
-            }
-            for button in &self.buttons {
-                let new_state = Machine::press_joltage_button(&current_state, button);
-                if new_state == self.joltages {
-                    //println!("Found solution with {} presses (normal)", presses + 1);
-                    return presses + 1;
-                }
-                if new_state > self.joltages {
-                    continue;
-                }
-                if !seen.contains(&new_state) {
-                    queue.push_back((new_state.clone(), presses + 1));
-                    seen.insert(new_state.clone());
-                    solution_parts.insert(new_state, presses + 1);
-                }
+        test_println!("starting optimization for machine {:?}", self);
+        let mut vars = ProblemVariables::new();
+        let vars_vector: Vec<Variable> = self.buttons
+            .iter()
+            .map(|_| vars.add(variable().integer().min(0)))
+            .collect();
+        let objective: Expression = vars_vector.iter().copied().sum();
+        let mut model = vars.minimise(objective).using(microlp);
+        let mut constraints = vec![Expression::from(0); self.joltages.len()];
+        for (j, button) in self.buttons.iter().enumerate() {
+            for &i in button {
+                constraints[i as usize] += vars_vector[j];
             }
         }
-        panic!("No solution found in bfs for {:?}", self);
+        for (expr, target) in constraints.into_iter().zip(self.joltages.clone()) {
+            model = model.with(expr.eq(target as u32));
+        }
+
+        let solution = model.solve().unwrap();
+        let total = vars_vector.iter().map(|&var| {
+            test_println!("solution: {}", solution.value(var));
+            solution.value(var) as usize
+        }).sum();
+        test_println!("Found total: {}\n", total);
+        total
     }
 }
 
@@ -105,7 +92,11 @@ fn parse_input(input: String) -> Vec<Machine> {
                     match c {
                         '.' => machine.indicator_lights.push(false),
                         '#' => machine.indicator_lights.push(true),
-                        _ => { if c != '[' && c != ']' { println!("indicator lights contained character '{}'", c) } }
+                        _ => {
+                            if c != '[' && c != ']' {
+                                println!("indicator lights contained character '{}'", c)
+                            }
+                        }
                     }
                 }
             }
@@ -133,14 +124,10 @@ fn parse_input(input: String) -> Vec<Machine> {
 
 fn solve_part1(input: String) -> usize {
     let machines = parse_input(input);
-    machines.iter().fold(0, |acc, machine| {
-        acc + machine.minimal_button_presses_lights()
-    })
+    machines.iter().fold(0, |acc, machine| acc + machine.minimal_button_presses_lights())
 }
 
 fn solve_part2(input: String) -> usize {
     let machines = parse_input(input);
-    machines.iter().fold(0, |acc, machine| {
-        acc + machine.minimal_button_presses_joltage()
-    })
-} 
+    machines.iter().fold(0, |acc, machine| acc + machine.minimal_button_presses_joltage())
+}

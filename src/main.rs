@@ -1,11 +1,12 @@
+use std::time::Instant;
+
 #[allow(unused_imports, unused_variables)]
 mod days;
 mod utils;
 
-use std::time::Instant;
 
 fn main() {
-    let day: u8 = 10; //Utc::now().date_naive().day() as u8;
+    let day: u8 = 11; //Utc::now().date_naive().day() as u8;
     let day_solver = get_day_solver(day);
     let time = Instant::now();
     let (p1, p2) = day_solver(utils::get_input_trimmed(day));

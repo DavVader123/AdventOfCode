@@ -3,6 +3,8 @@ name = "aoc"
 version = "1.0.0"
 edition = "2024"
 
+[features]
+test_run = []
+
 [dependencies]
-chrono = "0.4.42"
-gcd = "2.3.0"
+good_lp = { version = "1.15.3", default-features = false, features = ["microlp"] }
