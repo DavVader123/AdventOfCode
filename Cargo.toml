@@ -3,9 +3,7 @@ name = "aoc"
 version = "1.0.0"
 edition = "2024"
 
+[features]
+test_run = []
+
 [dependencies]
-chrono = "0.4.42"
-rayon = "1.11.0"
-round = "0.1.2"
-priority-queue = "2.7.0"
-aoc-client = "0.2.0"

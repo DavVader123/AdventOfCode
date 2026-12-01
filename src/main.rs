@@ -1,40 +1,25 @@
-#[allow(unused_imports)]
-
-mod days;
-
-use chrono::{Datelike, Utc};
 use std::time::Instant;
-use aoc_client::{AocClient, AocResult};
 
-fn main() -> AocResult<()>{
-    let date = Utc::now().date_naive();
-    let client = AocClient::builder()
-        .session_cookie_from_default_locations()?
-        .year(date.year())?
-        .day(date.day())?
-        .build()?;
-    let day_solver = get_day_solver(date.day());
+#[allow(unused_imports, unused_variables)]
+mod days;
+mod utils;
+
+
+fn main() {
+    let day: u8 = 8; //Utc::now().date_naive().day() as u8;
+    let day_solver = get_day_solver(day);
     let time = Instant::now();
-    let (p1, p2) = day_solver(client.get_input()?);
+    let (p1, p2) = day_solver(utils::get_input_trimmed(day));
     let elapsed_ms = time.elapsed().as_nanos() as f64 / 1_000_000.0;
     let elapsed_s = elapsed_ms / 1000.0;
 
-    if p1 != 0 || p2 != 0 {
-        println!("\n=== Day {:02} ===", date.day());
-        println!("  · Part 1: {}", p1);
-        println!("  · Part 2: {}", p2);
-    }
+    println!("\n=== Day {:02} ===", day);
+    println!("  · Part 1: {}", p1);
+    println!("  · Part 2: {}", p2);
     if elapsed_ms < 1000.0 {
         println!("  · Elapsed: {:.4} ms", elapsed_ms);
     } else {
         println!("  · Elapsed: {:.4} s", elapsed_s);
-    }
-
-    if p1 != 0 {
-        client.submit_answer_and_show_outcome(1, p1)?;
-    }
-    if p2 != 0 {
-        client.submit_answer_and_show_outcome(2, p2)?;
     }
 }
 
@@ -52,6 +37,6 @@ fn get_day_solver(day: u8) -> fn(String) -> (usize, usize) {
         10 => days::day10::solve,
         11 => days::day11::solve,
         12 => days::day12::solve,
-        _ => unimplemented!("Day Not Found")
+        _ => unimplemented!("Day Not Found"),
     }
 }
