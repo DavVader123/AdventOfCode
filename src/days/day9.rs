@@ -1,29 +1,15 @@
 use crate::test_println;
+use crate::utils::Point;
 
 pub fn solve(input: String) -> (usize, usize) {
     let coords: Vec<Point> = input
         .lines()
         .map(|l| l.split_once(',').unwrap())
-        .map(|pair| Point { x: pair.0.parse().unwrap(), y: pair.1.parse().unwrap() })
+        .map(|pair| Point::new(pair.0.parse().unwrap(), pair.1.parse().unwrap()))
         .collect();
     let part1 = solve_part1(coords.clone());
     let part2 = solve_part2(coords.clone());
     (part1, part2)
-}
-
-#[derive(Debug, Clone)]
-struct Point {
-    x: usize,
-    y: usize,
-}
-
-impl Point {
-    fn new(x: usize, y: usize) -> Point {
-        Point { x, y }
-    }
-    pub fn area(a: &Point, b: &Point) -> usize {
-        (a.x.abs_diff(b.x) + 1) * (a.y.abs_diff(b.y) + 1)
-    }
 }
 
 fn solve_part1(coords: Vec<Point>) -> usize {
@@ -53,28 +39,28 @@ fn solve_part2(coords: Vec<Point>) -> usize {
     let mut rectangle: (Point, Point) = (Point::new(0, 0), Point::new(0, 0));
     for a in coords.iter() {
         for b in coords.iter() {
-            let min_x = a.x.min(b.x);
-            let max_x = a.x.max(b.x);
-            let min_y = a.y.min(b.y);
-            let max_y = a.y.max(b.y);
+            let min_x = a.get_x().min(b.get_x());
+            let max_x = a.get_x().max(b.get_x());
+            let min_y = a.get_y().min(b.get_y());
+            let max_y = a.get_y().max(b.get_y());
             let mut allowed = true;
             for edge in edges.iter() {
-                if  {
+                if true {
                     test_println!("{:?} disallows {:?} x {:?}", edge, a, b);
                     allowed = false;
                     break;
                 }
-                if (a.y == edge.0.y && b.y == edge.1.y || a.y == edge.1.y && b.y == edge.0.y) && edge.0.x != a.x && edge.0.x != b.x {
+                if (a.get_y() == edge.0.get_y() && b.get_y() == edge.1.get_y() || a.get_y() == edge.1.get_y() && b.get_y() == edge.0.get_y()) && edge.0.get_x() != a.get_x() && edge.0.get_x() != b.get_x() {
                     test_println!("{:?} disallows {:?} x {:?}", edge, a, b);
                     allowed = false;
                     break;
                 }
-                if (between(edge.0.x, a.x, b.x)) && (between(edge.0.y, a.y, b.y)) {
+                if (between(edge.0.get_x(), a.get_x(), b.get_x())) && (between(edge.0.get_y(), a.get_y(), b.get_y())) {
                     test_println!("{:?} disallows {:?} x {:?} (point is completely within)", edge.0, a, b);
                     allowed = false;
                     break;
                 }
-                if (between(edge.1.x, a.x, b.x)) && (between(edge.1.y, a.y, b.y)) {
+                if (between(edge.1.get_x(), a.get_x(), b.get_x())) && (between(edge.1.get_y(), a.get_y(), b.get_y())) {
                     test_println!("{:?} disallows {:?} x {:?} (point is completely within)", edge.1, a, b);
                     allowed = false;
                     break;

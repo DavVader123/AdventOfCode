@@ -18,6 +18,28 @@ pub fn get_input(day: u8) -> String {
     contents.to_string()
 }
 
+#[derive(Debug, Clone)]
+pub struct Point {
+    x: usize,
+    y: usize,
+}
+
+impl Point {
+    pub fn new(x: usize, y: usize) -> Point {
+        Point { x, y }
+    }
+    pub fn area(a: &Point, b: &Point) -> usize {
+        (a.x.abs_diff(b.x) + 1) * (a.y.abs_diff(b.y) + 1)
+    }
+
+    pub fn get_x(&self) -> usize {
+        self.x
+    }
+    pub fn get_y(&self) -> usize {
+        self.y
+    }
+}
+
 #[macro_export] macro_rules! test_println {
     ($($arg:tt)*) => {{
         #[cfg(feature = "test_run")]
