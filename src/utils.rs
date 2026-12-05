@@ -16,10 +16,12 @@ pub struct Point {
     y: i32,
 }
 
+#[allow(unused)]
 impl Point {
     pub fn new(x: i32, y: i32) -> Point {
         Point { x, y }
     }
+
     pub fn area(a: &Point, b: &Point) -> usize {
         ((a.x.abs_diff(b.x) + 1) * (a.y.abs_diff(b.y) + 1)) as usize
     }
